@@ -19,6 +19,11 @@ html[data-kf-home-feed="hide"][data-kf-page="home"] article {
   display: none !important;
 }
 
+/* ---------- Grey mode ---------- */
+html[data-kf-grayscale] {
+  filter: grayscale(1) !important;
+}
+
 /* ---------- Best-effort parts (marked by detect.js) ---------- */
 html[data-kf-hide-stories-tray][data-kf-page="home"] [data-kf-tag~="stories"],
 html[data-kf-hide-suggested-posts] article[data-kf-tag~="suggested"],

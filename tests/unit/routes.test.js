@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { classifyPath, blockReason, redirectFor, BLOCK_COPY } = require('../../src/routes.js');
+const { classifyPath, blockReason, redirectFor, openAfterLimit, BLOCK_COPY } = require('../../src/routes.js');
 const { DEFAULTS, normalize } = require('../../src/settings.js');
 
 test('classifyPath: Instagram sections', () => {
@@ -65,7 +65,7 @@ test('blockReason follows each setting', () => {
 });
 
 test('every block reason has page copy', () => {
-  for (const r of ['reels', 'reel', 'explore', 'tags', 'stories', 'profileReels']) {
+  for (const r of ['reels', 'reel', 'explore', 'tags', 'stories', 'profileReels', 'limit']) {
     assert.ok(BLOCK_COPY[r] && BLOCK_COPY[r].title && BLOCK_COPY[r].body, r);
   }
 });
@@ -78,4 +78,12 @@ test('redirectFor: only "Following" mode, only home, never loops', () => {
   assert.equal(redirectFor('explore', '', following), null);
   assert.equal(redirectFor('home', '', normalize({ homeFeed: 'hide' })), null);
   assert.equal(redirectFor('home', '', normalize({ homeFeed: 'show' })), null);
+});
+
+test('after the daily limit only Messages and account pages stay open', () => {
+  assert.equal(openAfterLimit('direct'), true);
+  assert.equal(openAfterLimit('other'), true, 'login and account settings');
+  for (const p of ['home', 'reels-feed', 'reel', 'explore', 'search', 'post', 'profile', 'stories']) {
+    assert.equal(openAfterLimit(p), false, p);
+  }
 });

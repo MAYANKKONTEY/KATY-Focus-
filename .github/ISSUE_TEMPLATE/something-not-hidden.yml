@@ -1,0 +1,27 @@
+name: Something isn't hidden (or too much is)
+description: Instagram changed, or KATY hides the wrong thing.
+labels: [selectors]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What did you expect, and what happened?
+      placeholder: "Sponsored posts still show in my feed."
+    validations:
+      required: true
+  - type: textarea
+    id: report
+    attributes:
+      label: Report from the popup
+      description: On the Instagram tab, click the KATY cat → This tab → Details → Copy report, and paste it here. It contains no personal data.
+      render: json
+  - type: input
+    id: language
+    attributes:
+      label: Instagram language
+      placeholder: English
+  - type: input
+    id: chrome
+    attributes:
+      label: Chrome version
+      placeholder: "chrome://version"

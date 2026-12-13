@@ -59,6 +59,11 @@
     }
   }
 
+  /** Pages that stay open after the daily limit: Messages, and account/login pages. */
+  function openAfterLimit(page) {
+    return page === 'direct' || page === 'other';
+  }
+
   /** Address to switch to, or null. Only "Following only" redirects. */
   function redirectFor(page, search, s) {
     if (page !== 'home' || s.homeFeed !== 'following') return null;
@@ -74,9 +79,10 @@
     tags: { title: 'Hashtag and place pages are switched off', body: 'These grids never end, so they are blocked.' },
     stories: { title: 'Stories are switched off', body: 'Opening stories and highlights is blocked.' },
     profileReels: { title: 'Profile reels are switched off', body: 'Posts on this profile are still one tap away.' },
+    limit: { title: 'That’s your Instagram for today', body: 'You reached your daily limit. Messages still work.' },
   };
 
-  const api = { classifyPath, blockReason, redirectFor, BLOCK_COPY };
+  const api = { classifyPath, blockReason, redirectFor, openAfterLimit, BLOCK_COPY };
   root.KF = Object.assign(root.KF || {}, api);
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

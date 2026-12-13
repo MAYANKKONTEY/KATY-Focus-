@@ -4,11 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>KATY Focus</title>
+  <link rel="stylesheet" href="../ui/ui.css">
   <link rel="stylesheet" href="popup.css">
 </head>
 <body>
   <header class="top">
-    <img src="../icons/icon-48.png" alt="" width="36" height="36">
+    <img src="../icons/icon-48.png" alt="" width="34" height="34">
     <div class="brand">
       <h1>KATY Focus</h1>
       <p>Instagram without the hooks</p>
@@ -21,26 +22,33 @@
 
   <div class="status" id="status" role="status"></div>
 
-  <main id="groups"></main>
+  <main>
+    <section class="card" id="mode" aria-labelledby="mode-h"><h2 id="mode-h">Mode</h2></section>
+    <section class="card" id="today" aria-labelledby="today-h"><h2 id="today-h">Today</h2></section>
+    <div id="quick"></div>
 
-  <p class="legend"><span class="tag">best-effort</span> reads Instagram’s page layout, so it can stop working when Instagram changes its site. The rest goes by page address.</p>
-
-  <section class="card" id="tab" aria-labelledby="tab-h">
-    <div class="card-head">
-      <h2 id="tab-h">This tab</h2>
-      <button type="button" class="link" id="check">Check again</button>
-    </div>
-    <div id="tab-body" class="tab-body">Open Instagram to see what is hidden there.</div>
-    <button type="button" class="link" id="copy" hidden>Copy report</button>
-  </section>
+    <section class="card" id="tab" aria-labelledby="tab-h">
+      <div class="card-head">
+        <h2 id="tab-h">This tab</h2>
+        <button type="button" class="link" id="check">Check again</button>
+      </div>
+      <div id="tab-summary" class="tab-summary">Open Instagram to see what is hidden there.</div>
+      <details id="tab-details" hidden>
+        <summary>Details</summary>
+        <div id="tab-body" class="tab-body"></div>
+        <button type="button" class="link" id="copy">Copy report</button>
+      </details>
+    </section>
+  </main>
 
   <footer>
-    <button type="button" class="link" id="reset">Reset to defaults</button>
-    <span id="version"></span>
-    <span>No data leaves your browser.</span>
+    <button type="button" class="btn ghost" id="all-settings">All settings</button>
+    <span id="shortcut" class="muted"></span>
+    <span id="version" class="muted"></span>
   </footer>
 
   <script src="../src/settings.js"></script>
+  <script src="../ui/controls.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

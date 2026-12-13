@@ -2,8 +2,8 @@
   "manifest_version": 3,
   "name": "KATY Focus – Instagram without the hooks",
   "short_name": "KATY Focus",
-  "version": "0.1.0",
-  "description": "Hide Instagram's home feed, Reels, Explore, suggested and sponsored posts. Keep messages, search and the posts you came for.",
+  "version": "0.2.0",
+  "description": "Hide Instagram's feed, Reels, Explore and ads. Presets, a daily limit and grey mode. Messages and search keep working.",
   "minimum_chrome_version": "102",
   "icons": {
     "16": "icons/icon-16.png",
@@ -21,14 +21,44 @@
       "128": "icons/icon-128.png"
     }
   },
-  "background": { "service_worker": "src/background.js" },
-  "permissions": ["storage", "alarms"],
-  "host_permissions": ["https://www.instagram.com/*", "https://instagram.com/*"],
+  "options_ui": {
+    "page": "options/options.html",
+    "open_in_tab": true
+  },
+  "background": {
+    "service_worker": "src/background.js"
+  },
+  "permissions": [
+    "storage",
+    "alarms"
+  ],
+  "host_permissions": [
+    "https://www.instagram.com/*",
+    "https://instagram.com/*"
+  ],
+  "commands": {
+    "toggle-pause": {
+      "suggested_key": {
+        "default": "Alt+Shift+K"
+      },
+      "description": "Pause for 15 minutes, or resume"
+    }
+  },
   "content_scripts": [
     {
-      "matches": ["https://www.instagram.com/*", "https://instagram.com/*"],
-      "css": ["src/content.css"],
-      "js": ["src/settings.js", "src/routes.js", "src/detect.js", "src/content.js"],
+      "matches": [
+        "https://www.instagram.com/*",
+        "https://instagram.com/*"
+      ],
+      "css": [
+        "src/content.css"
+      ],
+      "js": [
+        "src/settings.js",
+        "src/routes.js",
+        "src/detect.js",
+        "src/content.js"
+      ],
       "run_at": "document_start",
       "all_frames": false
     }

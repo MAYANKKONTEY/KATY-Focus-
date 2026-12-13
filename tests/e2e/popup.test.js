@@ -1,64 +1,98 @@
 'use strict';
-const { test, before, after } = require('node:test');
+const { test, before, after, beforeEach } = require('node:test');
 const assert = require('node:assert/strict');
 const { launch } = require('./harness');
-const { FEATURES } = require('../../src/settings.js');
+const { PRESETS, DEFAULTS } = require('../../src/settings.js');
 
 let h;
-before(async () => { h = await launch(); await h.settings({}); await h.ext.reload(); });
+before(async () => { h = await launch(); });
 after(async () => { await h?.close(); });
+beforeEach(async () => {
+  await h.settings({});
+  await h.setUsage(0, 0);
+  await h.ext.goto(`${h.base}/popup/popup.html`);
+  await h.ext.waitForTimeout(300);
+});
 
+const p = () => h.ext;
 const stored = () => h.ext.evaluate(() => chrome.storage.sync.get(null));
+const pressed = (name) => p().locator('#preset-' + name).getAttribute('aria-pressed');
 
-test('popup lists every option, marks best-effort ones, and shows defaults', async () => {
-  const p = h.ext;
-  for (const f of FEATURES) {
-    const sel = f.type === 'mode' ? `input[name="${f.key}"]` : `#opt-${f.key}`;
-    assert.ok(await p.locator(sel).first().count(), f.key + ' missing');
-  }
-  const tags = await p.locator('.tag').count();
-  assert.equal(tags, FEATURES.filter((f) => f.reliability === 'best-effort').length + 1 /* legend */);
-  assert.equal(await p.locator('#enabled').isChecked(), true);
-  assert.equal(await p.locator('#opt-homeFeed-hide').isChecked(), true);
-  assert.equal(await p.locator('#opt-blockReelsFeed').isChecked(), true);
-  assert.equal(await p.locator('#opt-blockStories').isChecked(), false);
-  assert.match(await p.locator('#status').innerText(), /On\./);
+test('popup shows mode, today, quick switches and status, and fits Chrome’s 600 px', async () => {
+  assert.equal(await pressed('focused'), 'true');
+  assert.equal(await pressed('gentle'), 'false');
+  assert.match(await p().locator('#preset-note').innerText(), /No feed, Reels or Explore/);
+  assert.equal(await p().locator('#opt-homeFeed-hide').isChecked(), true);
+  assert.equal(await p().locator('#opt-blockReelsFeed').isChecked(), true);
+  assert.equal(await p().locator('#opt-grayscale').isChecked(), false);
+  assert.equal(await p().locator('#opt-dailyLimitMinutes').inputValue(), '0');
+  assert.match(await p().locator('#status').innerText(), /On\./);
+  assert.match(await p().locator('#today-time').innerText(), /0 s on Instagram today/);
+
+  await h.settings({ dailyLimitMinutes: 120 }); // tallest state: limit meter shown
+  await p().waitForTimeout(300);
+  const height = await p().evaluate(() => Math.ceil(document.body.getBoundingClientRect().height));
+  assert.ok(height <= 600, 'popup is ' + height + ' px tall');
 });
 
-test('switches save straight away', async () => {
-  const p = h.ext;
-  await p.locator('label:has(#opt-blockStories)').click();
-  await p.locator('label:has(#opt-homeFeed-following)').click();
-  await p.waitForTimeout(200);
-  const s = await stored();
-  assert.equal(s.blockStories, true);
-  assert.equal(s.homeFeed, 'following');
-});
-
-test('pause, resume, off and reset', async () => {
-  const p = h.ext;
-  await p.locator('#pause').click();
-  await p.waitForTimeout(200);
+test('modes apply in one click, and editing an option shows Custom', async () => {
+  await p().locator('#preset-strict').click();
+  await p().waitForTimeout(250);
   let s = await stored();
-  const mins = (s.pausedUntil - Date.now()) / 60_000;
-  assert.ok(mins > 14 && mins <= 15, 'paused about 15 minutes');
-  assert.match(await p.locator('#status').innerText(), /Paused/);
+  for (const [k, v] of Object.entries(PRESETS.strict.values)) assert.equal(s[k], v, k);
+  assert.equal(await pressed('strict'), 'true');
+  assert.equal(await p().locator('#opt-grayscale').isChecked(), true);
 
-  await p.locator('#resume').click();
-  await p.waitForTimeout(200);
-  assert.equal((await stored()).pausedUntil, 0);
+  await p().locator('label:has(#opt-grayscale)').click();
+  await p().waitForTimeout(250);
+  assert.equal(await pressed('strict'), 'false');
+  assert.match(await p().locator('#preset-note').innerText(), /Custom/);
 
-  await p.locator('label:has(#enabled)').click();
-  await p.waitForTimeout(200);
-  assert.equal((await stored()).enabled, false);
-  assert.match(await p.locator('#status').innerText(), /Off\./);
-
-  await p.locator('#reset').click();
-  await p.waitForTimeout(200);
+  await p().locator('#preset-gentle').click();
+  await p().waitForTimeout(250);
   s = await stored();
-  assert.equal(s.enabled, true);
-  assert.equal(s.blockStories, false);
-  assert.equal(s.homeFeed, 'hide');
+  assert.equal(s.homeFeed, 'following');
+  assert.equal(s.blockReelsFeed, false);
+});
+
+test('pause for 5 min, 15 min or 1 hour, and resume', async () => {
+  for (const [id, minutes] of [['#pause-5', 5], ['#pause-15', 15], ['#pause-60', 60]]) {
+    await p().locator(id).click();
+    await p().waitForTimeout(200);
+    const left = ((await stored()).pausedUntil - Date.now()) / 60_000;
+    assert.ok(left > minutes - 1 && left <= minutes, id + ' paused ' + left.toFixed(1) + ' min');
+    assert.match(await p().locator('#status').innerText(), /Paused/);
+    await p().locator('#resume').click();
+    await p().waitForTimeout(200);
+    assert.equal((await stored()).pausedUntil, 0);
+  }
+});
+
+test('daily limit is set from the popup and today’s meter follows', async () => {
+  await h.setUsage(15 * 60, 3);
+  await p().locator('#opt-dailyLimitMinutes').selectOption('30');
+  await p().waitForTimeout(300);
+  assert.equal((await stored()).dailyLimitMinutes, 30);
+  assert.match(await p().locator('#today-time').innerText(), /15 min of 30 min on Instagram today/);
+  assert.equal(await p().locator('#today-meter').isVisible(), true);
+  const width = await p().locator('#today-meter > div').evaluate((el) => el.style.width);
+  assert.equal(width, '50%');
+  assert.match(await p().locator('#today-blocks').innerText(), /3 times/);
+});
+
+test('master switch, and "All settings" opens the settings page', async () => {
+  await p().locator('label:has(#enabled)').click();
+  await p().waitForTimeout(200);
+  assert.equal((await stored()).enabled, false);
+  assert.match(await p().locator('#status').innerText(), /Off\./);
+
+  const [settingsPage] = await Promise.all([
+    h.context.waitForEvent('page'),
+    p().locator('#all-settings').click(),
+  ]);
+  await settingsPage.waitForLoadState();
+  assert.match(settingsPage.url(), /options\/options\.html$/);
+  await settingsPage.close();
 });
 
 test('toolbar icon follows on / paused', async () => {
@@ -69,4 +103,5 @@ test('toolbar icon follows on / paused', async () => {
   await h.settings({});
   await h.ext.waitForTimeout(400);
   assert.equal(await badge(), '');
+  assert.ok(DEFAULTS.enabled);
 });

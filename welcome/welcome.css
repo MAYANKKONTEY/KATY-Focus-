@@ -1,0 +1,22 @@
+.page { max-width: 640px; margin: 0 auto; padding: 36px 20px 48px; }
+.hero { text-align: center; margin-bottom: 22px; }
+.hero img { border-radius: 24px; box-shadow: 0 12px 40px rgba(88, 49, 1, .2); }
+.hero h1 { font-size: 34px; margin: 14px 0 6px; }
+.hero p { font-size: 16px; color: var(--soft); max-width: 520px; margin: 0 auto; }
+
+.step { padding: 16px 18px; margin-bottom: 14px; }
+.step h2 { font-size: 15px; text-transform: none; letter-spacing: 0; color: var(--ink); margin-bottom: 10px;
+  display: flex; align-items: center; gap: 8px; }
+.num { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%;
+  background: var(--accent); color: #fff; font-size: 13px; }
+
+#mode .preset { padding: 12px 6px; font-size: 15px; }
+#mode .preset-note { font-size: 14px; color: var(--ink); min-height: 2.8em; margin: 10px 0 4px; }
+#limit .card { border: 0; padding: 0; margin: 0; background: none; }
+#limit .row { padding: 0; }
+
+.line { margin-bottom: 10px; }
+.buttons { display: flex; gap: 10px; flex-wrap: wrap; }
+a.btn { text-decoration: none; display: inline-block; }
+.tips { margin: 14px 0 0; padding-left: 18px; color: var(--soft); }
+.tips li { margin: 4px 0; }

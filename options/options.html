@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KATY Focus settings</title>
+  <link rel="stylesheet" href="../ui/ui.css">
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <div class="page">
+    <header class="top">
+      <img src="../icons/icon-128.png" alt="" width="56" height="56">
+      <div class="brand">
+        <h1>KATY Focus settings</h1>
+        <p>Instagram without the hooks. Changes save straight away.</p>
+      </div>
+      <label class="switch big" title="Turn KATY Focus on or off">
+        <input type="checkbox" role="switch" id="enabled" aria-label="KATY Focus on">
+        <span aria-hidden="true"></span>
+      </label>
+    </header>
+
+    <div class="intro">
+      <section class="card" id="mode" aria-labelledby="mode-h"><h2 id="mode-h">Mode</h2></section>
+      <section class="card" id="today" aria-labelledby="today-h"><h2 id="today-h">Today</h2></section>
+    </div>
+
+    <div class="grid" id="options"></div>
+
+    <p class="legend"><span class="tag">best-effort</span> reads Instagram’s page layout and English labels, so it can stop working when Instagram changes its site. Everything else goes by page address.</p>
+
+    <div class="grid">
+      <section class="card" aria-labelledby="keys-h">
+        <h2 id="keys-h">Keyboard</h2>
+        <p class="line">Pause for 15 minutes, or resume: <span id="shortcut"><kbd>not set</kbd></span></p>
+        <button type="button" class="btn ghost" id="change-shortcut">Change shortcut</button>
+      </section>
+      <section class="card" aria-labelledby="backup-h">
+        <h2 id="backup-h">Backup</h2>
+        <p class="line">Save your settings to a file, or load them on another computer.</p>
+        <div class="buttons">
+          <button type="button" class="btn ghost" id="export">Export</button>
+          <button type="button" class="btn ghost" id="import">Import</button>
+          <button type="button" class="btn ghost" id="reset">Reset to defaults</button>
+          <input type="file" id="import-file" accept="application/json,.json" hidden>
+        </div>
+        <p class="muted" id="backup-msg" role="status"></p>
+      </section>
+    </div>
+
+    <footer>
+      <span id="version"></span>
+      <span>No data leaves your browser.</span>
+      <a href="https://github.com/MAYANKKONTEY/KATY-Focus-" target="_blank" rel="noopener">Source code and help</a>
+    </footer>
+  </div>
+
+  <script src="../src/settings.js"></script>
+  <script src="../ui/controls.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

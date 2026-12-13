@@ -51,6 +51,7 @@ async function launch(options = {}) {
   return {
     context,
     page,
+    base: `chrome-extension://${extensionId}`,
     ext,
     extensionId,
     async settings(patch) {
@@ -64,6 +65,15 @@ async function launch(options = {}) {
     async nav(p) {
       await page.evaluate((x) => window.__nav(x), p);
       await page.waitForTimeout(800); // route check runs every 400 ms, scan after 250 ms
+    },
+    /** Sets today's counted time and block count. */
+    async setUsage(seconds, blocks = 0) {
+      await ext.evaluate(([sec, b]) => chrome.storage.local.set({
+        usage: { day: globalThis.KF.dayKey(), seconds: sec, blocks: b },
+      }), [seconds, blocks]);
+    },
+    async usage() {
+      return ext.evaluate(async () => globalThis.KF.todayUsage((await chrome.storage.local.get('usage')).usage));
     },
     async diagnose() {
       return ext.evaluate(async () => {

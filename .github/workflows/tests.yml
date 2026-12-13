@@ -1,0 +1,33 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Unit tests
+        run: npm test
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: End-to-end tests (extension in Chromium, mock Instagram)
+        run: npm run test:e2e
+      - name: Check the install zip is up to date
+        run: |
+          npm run -s package
+          unzip -Z1 dist/katy-focus-*.zip | sort > /tmp/new.txt
+          unzip -Z1 katy-focus.zip | sort > /tmp/old.txt
+          diff /tmp/old.txt /tmp/new.txt

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Welcome to KATY Focus</title>
+  <link rel="stylesheet" href="../ui/ui.css">
+  <link rel="stylesheet" href="welcome.css">
+</head>
+<body>
+  <div class="page">
+    <header class="hero">
+      <img src="../icons/icon-128.png" alt="" width="96" height="96">
+      <h1>Hi, I’m KATY.</h1>
+      <p>I hide Instagram’s hooks (the feed, Reels, Explore and ads) and keep what you came for: messages, search, and the posts people send you.</p>
+    </header>
+
+    <section class="step card" aria-labelledby="s1">
+      <h2 id="s1"><span class="num">1</span> Pick a mode</h2>
+      <div id="mode"></div>
+      <p class="muted">You can change any single option later from the cat in your toolbar.</p>
+    </section>
+
+    <section class="step card" aria-labelledby="s2">
+      <h2 id="s2"><span class="num">2</span> Daily limit (optional)</h2>
+      <div id="limit"></div>
+    </section>
+
+    <section class="step card" aria-labelledby="s3">
+      <h2 id="s3"><span class="num">3</span> Start</h2>
+      <p id="tabs-line" class="line">Instagram tabs that are already open need one reload.</p>
+      <div class="buttons">
+        <button type="button" class="btn big" id="reload" hidden>Reload my Instagram tabs</button>
+        <a class="btn big ghost" id="open-ig" href="https://www.instagram.com/" target="_blank" rel="noopener">Open Instagram</a>
+      </div>
+      <ul class="tips">
+        <li>Pin KATY: click the puzzle piece in Chrome’s toolbar, then the pin next to KATY Focus.</li>
+        <li id="shortcut-tip">Need Instagram for a moment? Pause from the toolbar, or with the keyboard.</li>
+        <li>Everything stays in this browser. Nothing is collected.</li>
+      </ul>
+    </section>
+  </div>
+
+  <script src="../src/settings.js"></script>
+  <script src="../ui/controls.js"></script>
+  <script src="welcome.js"></script>
+</body>
+</html>
