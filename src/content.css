@@ -1,0 +1,30 @@
+/*
+ * Injected by Chrome before Instagram draws anything (run_at: document_start),
+ * so hidden parts never flash on screen. Every rule is scoped to an attribute
+ * that content.js puts on <html> only while the extension is active.
+ */
+
+/* ---------- Menu buttons (matched by link address: solid) ---------- */
+html[data-kf-hide-reels-button] a[href="/reels/"],
+html[data-kf-hide-explore-button] a[href="/explore/"],
+html[data-kf-hide-profile-reels-tab] a[href$="/reels/"]:not([href="/reels/"]),
+html[data-kf-hide-threads-button] a[href*="threads.net"]:not(article *):not(header *),
+html[data-kf-hide-threads-button] a[href*="threads.com"]:not(article *):not(header *) {
+  display: none !important;
+}
+
+/* ---------- Home feed hidden: everything in the main column ---------- */
+html[data-kf-home-feed="hide"][data-kf-page="home"] main > *,
+html[data-kf-home-feed="hide"][data-kf-page="home"] article {
+  display: none !important;
+}
+
+/* ---------- Best-effort parts (marked by detect.js) ---------- */
+html[data-kf-hide-stories-tray][data-kf-page="home"] [data-kf-tag~="stories"],
+html[data-kf-hide-suggested-posts] article[data-kf-tag~="suggested"],
+html[data-kf-hide-sponsored] article[data-kf-tag~="sponsored"],
+html[data-kf-hide-feed-videos][data-kf-page="home"] article[data-kf-tag~="video"],
+html[data-kf-hide-suggested-accounts]:not([data-kf-measuring]) [data-kf-tag~="accounts"],
+html[data-kf-hide-more-posts] [data-kf-tag~="more"] {
+  display: none !important;
+}

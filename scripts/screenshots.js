@@ -1,0 +1,27 @@
+// Captures README screenshots (popup + on-page screens) using the test harness.
+// Usage: node scripts/screenshots.js
+'use strict';
+const path = require('node:path');
+const fs = require('node:fs');
+const { launch } = require('../tests/e2e/harness');
+
+(async () => {
+  const out = path.resolve(__dirname, '../docs/screenshots');
+  fs.mkdirSync(out, { recursive: true });
+  const h = await launch({ deviceScaleFactor: 2 });
+  try {
+    await h.settings({});
+    await h.ext.setViewportSize({ width: 360, height: 900 });
+    await h.ext.reload();
+    await h.ext.waitForTimeout(400);
+    await h.ext.screenshot({ path: path.join(out, 'popup.png'), fullPage: true });
+
+    await h.open('/');
+    await h.page.screenshot({ path: path.join(out, 'home-feed-hidden.png') });
+    await h.nav('/reels/');
+    await h.page.screenshot({ path: path.join(out, 'reels-blocked.png') });
+  } finally {
+    await h.close();
+  }
+  console.log('screenshots in', out);
+})();

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KATY Focus</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="top">
+    <img src="../icons/icon-48.png" alt="" width="36" height="36">
+    <div class="brand">
+      <h1>KATY Focus</h1>
+      <p>Instagram without the hooks</p>
+    </div>
+    <label class="switch big" title="Turn KATY Focus on or off">
+      <input type="checkbox" role="switch" id="enabled" aria-label="KATY Focus on">
+      <span aria-hidden="true"></span>
+    </label>
+  </header>
+
+  <div class="status" id="status" role="status"></div>
+
+  <main id="groups"></main>
+
+  <p class="legend"><span class="tag">best-effort</span> reads Instagram’s page layout, so it can stop working when Instagram changes its site. The rest goes by page address.</p>
+
+  <section class="card" id="tab" aria-labelledby="tab-h">
+    <div class="card-head">
+      <h2 id="tab-h">This tab</h2>
+      <button type="button" class="link" id="check">Check again</button>
+    </div>
+    <div id="tab-body" class="tab-body">Open Instagram to see what is hidden there.</div>
+    <button type="button" class="link" id="copy" hidden>Copy report</button>
+  </section>
+
+  <footer>
+    <button type="button" class="link" id="reset">Reset to defaults</button>
+    <span id="version"></span>
+    <span>No data leaves your browser.</span>
+  </footer>
+
+  <script src="../src/settings.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

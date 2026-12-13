@@ -1,0 +1,112 @@
+:root {
+  --bg: #FFEDD8;
+  --card: #FFF7EE;
+  --ink: #583101;
+  --soft: #8a5a22;
+  --line: #f0d3ad;
+  --accent: #FF7B00;
+  --accent-2: #FFB347;
+  --off: #d9c3a5;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1f1203;
+    --card: #2e1b05;
+    --ink: #FFEDD8;
+    --soft: #f3cf9f;
+    --line: #4a2e0b;
+    --off: #5c4223;
+  }
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  width: 360px;
+  padding: 14px;
+  background: var(--bg);
+  color: var(--ink);
+  font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+h1, h2, p { margin: 0; }
+
+.top { display: flex; align-items: center; gap: 10px; }
+.top img { border-radius: 10px; }
+.brand { flex: 1; }
+.brand h1 { font-size: 18px; letter-spacing: .2px; }
+.brand p { font-size: 12px; color: var(--soft); }
+
+.status {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  margin: 12px 0; padding: 8px 12px; border-radius: 12px;
+  background: var(--card); border: 1px solid var(--line); font-size: 13px;
+}
+.status strong { font-weight: 650; }
+
+.card {
+  background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+  padding: 10px 12px; margin-bottom: 10px;
+}
+.card h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .8px; color: var(--soft); margin-bottom: 4px; }
+.card-head { display: flex; justify-content: space-between; align-items: baseline; }
+
+.row { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-top: 1px solid var(--line); }
+.row:first-of-type { border-top: 0; }
+.row .text { flex: 1; min-width: 0; }
+.row .label { font-weight: 600; }
+.row .help { font-size: 12px; color: var(--soft); }
+.tag {
+  display: inline-block; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px;
+  padding: 1px 6px; border-radius: 999px; background: var(--line); color: var(--soft); vertical-align: 1px;
+}
+
+body.inactive main { opacity: .55; }
+
+/* switches */
+.switch { position: relative; display: inline-block; width: 38px; height: 22px; flex: none; }
+.switch.big { width: 46px; height: 26px; }
+.switch input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.switch span {
+  position: absolute; inset: 0; border-radius: 999px; background: var(--off); transition: background .15s;
+  pointer-events: none;
+}
+.switch span::after {
+  content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%;
+  background: #fff; transition: transform .15s; box-shadow: 0 1px 2px rgba(0,0,0,.25);
+}
+.switch.big span::after { width: 20px; height: 20px; }
+.switch input:checked + span { background: var(--accent); }
+.switch input:checked + span::after { transform: translateX(16px); }
+.switch.big input:checked + span::after { transform: translateX(20px); }
+.switch input:focus-visible + span { outline: 3px solid var(--accent-2); outline-offset: 2px; }
+
+/* home feed: 3-way choice */
+.seg { display: flex; border-radius: 999px; background: var(--line); padding: 2px; margin-top: 6px; }
+.seg label { flex: 1; position: relative; text-align: center; }
+.seg input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.seg span { display: block; padding: 4px 6px; border-radius: 999px; font-size: 12px; font-weight: 600; color: var(--soft); }
+.seg input:checked + span { background: var(--accent); color: #fff; }
+.seg input:focus-visible + span { outline: 3px solid var(--accent-2); }
+
+button { font: inherit; cursor: pointer; }
+.btn {
+  border: 0; border-radius: 999px; padding: 5px 12px; font-weight: 650; font-size: 12px;
+  background: var(--ink); color: var(--bg);
+}
+.link { border: 0; background: none; padding: 0; color: var(--accent); font-weight: 600; font-size: 12px; }
+.link:focus-visible, .btn:focus-visible { outline: 3px solid var(--accent-2); outline-offset: 2px; border-radius: 4px; }
+
+.legend { font-size: 11px; color: var(--soft); margin: 2px 2px 10px; }
+
+.tab-body { font-size: 12px; }
+.tab-body ul { list-style: none; padding: 0; margin: 6px 0 4px; }
+.tab-body li { display: flex; justify-content: space-between; padding: 2px 0; }
+.tab-body .ok { color: #2f7d32; }
+.tab-body .miss { color: #b3261e; }
+@media (prefers-color-scheme: dark) {
+  .tab-body .ok { color: #8fd694; }
+  .tab-body .miss { color: #ff8a80; }
+}
+
+footer { display: flex; justify-content: space-between; gap: 8px; font-size: 11px; color: var(--soft); margin-top: 4px; }

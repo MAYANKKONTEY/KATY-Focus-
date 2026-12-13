@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<!--
+  A MOCK of Instagram's web app for automated tests. Its layout is a guess built
+  from public knowledge (semantic <main>/<article>, link addresses, English labels).
+  It is not a copy of Instagram's real page and does not prove the real site matches.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Instagram (mock)</title>
+  <link rel="stylesheet" href="/__mock/mock.css">
+</head>
+<body>
+  <div id="root">
+    <div class="layout">
+      <div class="sidebar">
+        <a href="/">Home</a>
+        <a href="/explore/search/">Search</a>
+        <a href="/explore/">Explore</a>
+        <a href="/reels/">Reels</a>
+        <a href="/direct/inbox/">Messages</a>
+        <a href="/me_user/">Profile</a>
+        <a href="https://www.threads.net/">Threads</a>
+      </div>
+      <main role="main" id="main"></main>
+    </div>
+  </div>
+  <script src="/__mock/mock.js"></script>
+</body>
+</html>

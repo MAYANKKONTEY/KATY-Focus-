@@ -1,0 +1,13 @@
+{
+  "name": "katy-focus",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Chrome extension: Instagram without the hooks.",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test tests/unit/*.test.js",
+    "test:e2e": "node --test --test-concurrency=1 tests/e2e/*.test.js",
+    "icons": "node scripts/build-icons.mjs",
+    "package": "sh scripts/package.sh"
+  }
+}

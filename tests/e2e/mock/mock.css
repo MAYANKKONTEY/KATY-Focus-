@@ -1,0 +1,15 @@
+body { margin: 0; font: 14px system-ui, sans-serif; }
+.layout { display: flex; min-height: 100vh; }
+.sidebar { width: 200px; display: flex; flex-direction: column; gap: 8px; padding: 16px; border-right: 1px solid #ddd; }
+main { flex: 1; padding: 16px; }
+.feedwrap { display: flex; gap: 32px; }
+.feedcol { width: 470px; }
+.rightcol { width: 300px; }
+.tray ul { display: flex; gap: 10px; list-style: none; padding: 0; margin: 0 0 16px; }
+.tray [role="button"] { width: 56px; height: 56px; border-radius: 50%; background: #f9a; }
+article { border: 1px solid #ddd; margin-bottom: 16px; padding: 12px; min-height: 120px; }
+video { width: 300px; height: 160px; background: #000; display: block; }
+.grid { display: grid; grid-template-columns: repeat(3, 100px); gap: 4px; }
+.grid a { display: block; height: 100px; background: #eee; }
+header { padding: 16px 0; }
+.tabs { display: flex; gap: 16px; margin-bottom: 12px; }
