@@ -15,7 +15,7 @@ let lastReport = null;
 
 // ---------- build ----------
 
-const renderPresets = UI.buildPresets($('#mode'));
+const renderPresets = UI.buildPresets($('#mode'), { short: true });
 const renderToday = {};
 for (const site of KF.SITE_IDS) {
   const panel = $('#panel-' + site);
@@ -28,7 +28,7 @@ for (const site of KF.SITE_IDS) {
   const quick = UI.node('div', { className: 'quick' });
   panel.append(head, today, quick);
   renderToday[site] = UI.buildToday(today, site, { compact: true });
-  UI.buildOptions(quick, { keys: QUICK_KEYS[site] });
+  UI.buildOptions(quick, { keys: QUICK_KEYS[site], compact: true });
 }
 
 function showSite(site) {
@@ -108,13 +108,15 @@ function item([label, value, good]) {
 async function checkTab({ follow = false } = {}) {
   const summary = $('#tab-summary');
   const details = $('#tab-details');
+  const toggle = $('#tab-toggle');
   lastReport = null;
+  const noDetails = () => { details.hidden = true; toggle.hidden = true; toggle.setAttribute('aria-expanded', 'false'); };
 
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   const site = tab && tab.url ? KF.siteOf(tab.url) : null;
   if (!site) {
     summary.textContent = 'Open Instagram or YouTube to check a tab.';
-    details.hidden = true;
+    noDetails();
     return;
   }
   if (follow) showSite(site);
@@ -123,7 +125,7 @@ async function checkTab({ follow = false } = {}) {
     r = await chrome.tabs.sendMessage(tab.id, { type: 'kf:diagnose' });
   } catch (_) {
     summary.textContent = 'Reload the ' + KF.SITES[site].name + ' tab to start KATY Focus there.';
-    details.hidden = true;
+    noDetails();
     return;
   }
   if (!r) return;
@@ -137,7 +139,16 @@ async function checkTab({ follow = false } = {}) {
 
   const ul = UI.node('ul', {}, (r.items || []).map(item));
   $('#tab-body').replaceChildren(ul);
-  details.hidden = false;
+  toggle.hidden = false;
+  details.hidden = toggle.getAttribute('aria-expanded') !== 'true';
+}
+
+function toggleDetails() {
+  const toggle = $('#tab-toggle');
+  const open = toggle.getAttribute('aria-expanded') !== 'true';
+  toggle.setAttribute('aria-expanded', String(open));
+  toggle.textContent = open ? 'Hide details' : 'Details';
+  $('#tab-details').hidden = !open;
 }
 
 async function copyReport() {
@@ -155,6 +166,7 @@ $('#enabled').addEventListener('change', (e) => UI.save({ enabled: e.target.chec
 $('#all-settings').addEventListener('click', () => chrome.runtime.openOptionsPage());
 $('#check').addEventListener('click', () => checkTab());
 $('#copy').addEventListener('click', copyReport);
+$('#tab-toggle').addEventListener('click', toggleDetails);
 
 chrome.commands.getAll().then((cmds) => {
   const c = cmds.find((x) => x.name === 'toggle-pause');

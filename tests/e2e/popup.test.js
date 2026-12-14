@@ -33,14 +33,25 @@ test('popup shows mode, today, quick switches and status, and fits Chrome’s 60
   assert.match(await p().locator('#status').innerText(), /On\./);
   assert.match(await p().locator('#today-time-instagram').innerText(), /0 s on Instagram today/);
 
-  // Tallest states: limit meter shown, on either site's panel.
+  // Tallest states: limit meter and block count shown, a checked tab with its Details link,
+  // on either site's panel. Kept 20 px under Chrome's 600 px, because fonts differ by system.
   await h.settings({ dailyLimitMinutes: 120, ytDailyLimitMinutes: 120 });
+  await h.setUsage(17 * 60, 4, 'instagram');
+  await h.setUsage(42 * 60, 6, 'youtube');
   await p().waitForTimeout(300);
+  await p().evaluate(() => {
+    document.querySelector('#tab-summary').textContent = 'YouTube: Home · 12 hidden';
+    document.querySelector('#tab-toggle').hidden = false;
+  });
   for (const site of ['instagram', 'youtube']) {
     await p().locator('#tab-' + site).click();
     await p().waitForTimeout(100);
     const height = await p().evaluate(() => Math.ceil(document.body.getBoundingClientRect().height));
-    assert.ok(height <= 600, site + ': popup is ' + height + ' px tall');
+    assert.ok(height <= 580, site + ': popup is ' + height + ' px tall');
+    const wrapped = await p().evaluate(() => [...document.querySelectorAll('.site-panel:not([hidden]) .text:has(> .seg)')]
+      .filter((t) => t.querySelector('.seg').offsetTop > t.querySelector('.label').offsetTop + 4)
+      .map((t) => t.querySelector('.label').textContent.trim()));
+    assert.deepEqual(wrapped, [], site + ': mode choices sit beside their label');
   }
 });
 
@@ -139,4 +150,16 @@ test('toolbar icon follows on / paused', async () => {
   await h.ext.waitForTimeout(400);
   assert.equal(await badge(), '');
   assert.ok(DEFAULTS.enabled);
+});
+
+test('"Details" in This tab opens and closes the report', async () => {
+  assert.equal(await p().locator('#tab-toggle').isVisible(), false, 'no Details link before a tab is checked');
+  await p().evaluate(() => { document.querySelector('#tab-toggle').hidden = false; });
+  await p().locator('#tab-toggle').click();
+  assert.equal(await p().locator('#tab-toggle').getAttribute('aria-expanded'), 'true');
+  assert.equal(await p().locator('#tab-details').isVisible(), true);
+  assert.equal(await p().locator('#copy').isVisible(), true);
+  await p().locator('#tab-toggle').click();
+  assert.equal(await p().locator('#tab-toggle').innerText(), 'Details');
+  assert.equal(await p().locator('#tab-details').isVisible(), false);
 });

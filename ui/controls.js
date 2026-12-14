@@ -34,12 +34,14 @@
     return m < 60 ? m + ' min a day' : (m / 60) + (m === 60 ? ' hour' : ' hours') + ' a day';
   }
 
-  function labelOf(f, withSite) {
+  /** `withSite`: "YouTube: daily limit". `compact`: the popup's shorter label, if the option has one. */
+  function labelOf(f, withSite, compact) {
+    if (compact && f.shortLabel) return f.shortLabel;
     return withSite && KF.SITES[f.site] ? KF.SITES[f.site].name + ': ' + f.label.toLowerCase() : f.label;
   }
 
-  function textBlock(f, withSite) {
-    const label = node('div', { className: 'label', id: 'lbl-' + f.key, textContent: labelOf(f, withSite) + ' ' });
+  function textBlock(f, withSite, compact) {
+    const label = node('div', { className: 'label', id: 'lbl-' + f.key, textContent: labelOf(f, withSite, compact) + ' ' });
     if (f.reliability === 'best-effort') label.append(node('span', { className: 'tag', textContent: 'best-effort' }));
     return node('div', { className: 'text' }, [label, node('div', { className: 'help', textContent: f.help })]);
   }
@@ -58,7 +60,7 @@
     return node('div', { className: 'row' }, [textBlock(f, withSite), switchInput(f.key, 'opt-' + f.key, 'lbl-' + f.key)]);
   }
 
-  function modeRow(f, withSite) {
+  function modeRow(f, withSite, compact) {
     const seg = node('div', { className: 'seg' });
     seg.setAttribute('role', 'radiogroup');
     seg.setAttribute('aria-labelledby', 'lbl-' + f.key);
@@ -68,7 +70,7 @@
       input.addEventListener('change', () => { if (input.checked) save({ [f.key]: mode }); });
       seg.append(node('label', {}, [input, node('span', { textContent: name })]));
     }
-    const text = textBlock(f, withSite);
+    const text = textBlock(f, withSite, compact);
     text.append(seg);
     return node('div', { className: 'row' }, [text]);
   }
@@ -82,8 +84,8 @@
     return node('div', { className: 'row' }, [textBlock(f, withSite), select]);
   }
 
-  function featureRow(f, withSite) {
-    if (f.type === 'mode') return modeRow(f, withSite);
+  function featureRow(f, withSite, compact) {
+    if (f.type === 'mode') return modeRow(f, withSite, compact);
     if (f.type === 'limit') return limitRow(f, withSite);
     return switchRow(f, withSite);
   }
@@ -94,11 +96,11 @@
    *   site:     every option of one site ('instagram' | 'youtube' | 'all'), one card per group
    *   withSite: put the site's name in each label (for lists that mix sites)
    */
-  function buildOptions(container, { keys, title, site, withSite = false } = {}) {
+  function buildOptions(container, { keys, title, site, withSite = false, compact = false } = {}) {
     if (keys) {
       const card = node('section', { className: 'card' });
       if (title) card.append(node('h2', { textContent: title }));
-      for (const k of keys) card.append(featureRow(KF.FEATURE[k], withSite));
+      for (const k of keys) card.append(featureRow(KF.FEATURE[k], withSite, compact));
       container.append(card);
       return;
     }
@@ -139,8 +141,11 @@
     }
   }
 
-  /** Gentle / Focused / Strict buttons. Returns a render(settings) function. */
-  function buildPresets(container, { note = true } = {}) {
+  /**
+   * Gentle / Focused / Strict buttons. Returns a render(settings) function.
+   * `short` shows the one-line description (the popup); the full one is on each button's tooltip.
+   */
+  function buildPresets(container, { note = true, short = false } = {}) {
     const row = node('div', { className: 'presets', role: 'group' });
     row.setAttribute('aria-label', 'Mode');
     const blurb = note ? node('p', { className: 'preset-note', id: 'preset-note' }) : null;
@@ -159,9 +164,10 @@
       const current = KF.presetOf(settings);
       for (const [name, b] of Object.entries(buttons)) b.setAttribute('aria-pressed', String(name === current));
       if (blurb) {
-        blurb.textContent = current === 'custom'
-          ? 'Custom: your own mix. Pick a mode above to start over from it.'
-          : KF.PRESETS[current].blurb;
+        const p = KF.PRESETS[current];
+        blurb.textContent = !p
+          ? (short ? 'Custom: your own mix.' : 'Custom: your own mix. Pick a mode above to start over from it.')
+          : short ? p.short : p.blurb;
       }
     };
   }

@@ -140,7 +140,7 @@
 
     { site: 'youtube', group: 'Shorts', key: 'ytShorts', type: 'mode',
       modes: [['block', 'Block'], ['watch', 'Normal player'], ['show', 'Show']],
-      label: 'Opening a Short',
+      label: 'Opening a Short', shortLabel: 'Shorts',
       help: 'Normal player: a Short opens as a regular video, with no swiping to the next one.', reliability: 'solid' },
     { site: 'youtube', group: 'Shorts', key: 'ytHideShorts', css: true, label: 'Hide Shorts everywhere else',
       help: 'The Shorts button, Shorts shelves, Shorts in search and the Shorts tab on channels.', reliability: 'solid' },
@@ -184,6 +184,7 @@
     gentle: {
       label: 'Gentle',
       blurb: 'Feeds show only people you follow. Ads, suggestions and autoplay go. Reels, Shorts and Explore stay.',
+      short: 'Only people you follow. Reels and Shorts stay.',
       values: {
         homeFeed: 'following', hideStoriesTray: false, hideSuggestedPosts: true, hideSponsored: true,
         hideFeedVideos: false, hideSuggestedAccounts: true, blockReelsFeed: false, hideReelsButton: false,
@@ -199,11 +200,13 @@
     focused: {
       label: 'Focused',
       blurb: 'No feeds, Reels, Shorts, Explore or related videos. Messages, search, subscriptions and links still work.',
+      short: 'No feeds, Reels, Shorts or related videos.',
       values: Object.fromEntries(PRESET_KEYS.map((k) => [k, DEFAULTS[k]])),
     },
     strict: {
       label: 'Strict',
       blurb: 'Everything optional is blocked, in grey, with no “Open for 5 min”. Messages and search stay.',
+      short: 'Everything optional blocked, in grey.',
       values: {
         homeFeed: 'hide', hideStoriesTray: true, hideSuggestedPosts: true, hideSponsored: true,
         hideFeedVideos: true, hideSuggestedAccounts: true, blockReelsFeed: true, hideReelsButton: true,

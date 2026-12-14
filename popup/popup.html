@@ -35,14 +35,16 @@
     <section class="card" id="tab" aria-labelledby="tab-h">
       <div class="card-head">
         <h2 id="tab-h">This tab</h2>
-        <button type="button" class="link" id="check">Check again</button>
+        <span class="head-links">
+          <button type="button" class="link" id="tab-toggle" aria-expanded="false" aria-controls="tab-details" hidden>Details</button>
+          <button type="button" class="link" id="check">Check again</button>
+        </span>
       </div>
       <div id="tab-summary" class="tab-summary">Open Instagram or YouTube to check a tab.</div>
-      <details id="tab-details" hidden>
-        <summary>Details</summary>
+      <div id="tab-details" hidden>
         <div id="tab-body" class="tab-body"></div>
         <button type="button" class="link" id="copy">Copy report</button>
-      </details>
+      </div>
     </section>
   </main>
 
