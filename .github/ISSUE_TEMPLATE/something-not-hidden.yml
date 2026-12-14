@@ -1,24 +1,33 @@
 name: Something isn't hidden (or too much is)
-description: Instagram changed, or KATY hides the wrong thing.
+description: Instagram or YouTube changed, or KATY hides the wrong thing.
 labels: [selectors]
 body:
+  - type: dropdown
+    id: site
+    attributes:
+      label: Which site?
+      options:
+        - Instagram
+        - YouTube
+    validations:
+      required: true
   - type: textarea
     id: what
     attributes:
       label: What did you expect, and what happened?
-      placeholder: "Sponsored posts still show in my feed."
+      placeholder: "Shorts still show in my search results."
     validations:
       required: true
   - type: textarea
     id: report
     attributes:
       label: Report from the popup
-      description: On the Instagram tab, click the KATY cat → This tab → Details → Copy report, and paste it here. It contains no personal data.
+      description: On the Instagram or YouTube tab, click the KATY cat → This tab → Details → Copy report, and paste it here. It contains no personal data.
       render: json
   - type: input
     id: language
     attributes:
-      label: Instagram language
+      label: Site language
       placeholder: English
   - type: input
     id: chrome

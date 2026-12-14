@@ -2,7 +2,7 @@
  * Service worker:
  *  - fills in missing settings on install/update and opens the welcome page on first install
  *  - keeps the toolbar icon in step with on / off / paused (an alarm ends a pause)
- *  - adds up today's Instagram time and block count from all tabs (chrome.storage.local)
+ *  - adds up today's time and block count per site from all tabs (chrome.storage.local)
  *  - handles the keyboard shortcut (pause / resume)
  */
 importScripts('settings.js');
@@ -52,11 +52,14 @@ function updateUsage(change) {
 
 chrome.runtime.onMessage.addListener((msg, sender) => {
   if (!msg || !sender.tab) return; // only content scripts report usage
+  // The site must be one KATY runs on, and the message must come from a tab on that site.
+  const site = KF.SITE_IDS.includes(msg.site) ? msg.site : null;
+  if (!site || KF.siteOf(sender.url || sender.tab.url || '') !== site) return;
   if (msg.type === 'kf:usage') {
     const seconds = Math.min(Math.max(Number(msg.seconds) || 0, 0), 60);
-    if (seconds) updateUsage((u) => { u.seconds += seconds; });
+    if (seconds) updateUsage((u) => { u[site].seconds += seconds; });
   } else if (msg.type === 'kf:blocked') {
-    updateUsage((u) => { u.blocks += 1; });
+    updateUsage((u) => { u[site].blocks += 1; });
   }
 });
 

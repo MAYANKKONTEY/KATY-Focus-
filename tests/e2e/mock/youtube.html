@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<!--
+  A MOCK of YouTube's desktop site for automated tests. Its element names, ids and
+  classes are the ones KATY relies on, as found on youtube.com and in its scripts in
+  December 2026 (see src/sites/youtube.js). The content is made up; it is not a copy
+  of YouTube's page and does not prove the real site still matches.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>YouTube (mock)</title>
+  <link rel="stylesheet" href="/__mock/yt.css">
+</head>
+<body>
+  <ytd-app>
+    <ytd-masthead>
+      <a href="/" class="logo">YouTube</a>
+      <input name="search_query" aria-label="Search" placeholder="Search">
+      <ytd-notification-topbar-button-renderer><button type="button">Notifications (3)</button></ytd-notification-topbar-button-renderer>
+    </ytd-masthead>
+    <div class="frame">
+      <nav class="side">
+        <ytd-guide-renderer>
+          <ytd-guide-section-renderer>
+            <ytd-guide-entry-renderer><a id="endpoint" href="/" title="Home">Home</a></ytd-guide-entry-renderer>
+            <ytd-guide-entry-renderer><a id="endpoint" role="link" tabindex="-1" title="Shorts" class="shorts-entry">Shorts</a></ytd-guide-entry-renderer>
+            <ytd-guide-entry-renderer><a id="endpoint" href="/feed/subscriptions" title="Subscriptions">Subscriptions</a></ytd-guide-entry-renderer>
+            <ytd-guide-entry-renderer><a id="endpoint" href="/feed/you" title="You">You</a></ytd-guide-entry-renderer>
+          </ytd-guide-section-renderer>
+          <ytd-guide-section-renderer class="explore-section">
+            <h3 id="guide-section-title">Explore</h3>
+            <ytd-guide-entry-renderer><a id="endpoint" href="/channel/UC-music" title="Music">Music</a></ytd-guide-entry-renderer>
+            <ytd-guide-entry-renderer><a id="endpoint" href="/gaming" title="Gaming">Gaming</a></ytd-guide-entry-renderer>
+            <ytd-guide-collapsible-entry-renderer>
+              <ytd-guide-entry-renderer><a id="endpoint" role="link" title="Show more">Show more</a></ytd-guide-entry-renderer>
+            </ytd-guide-collapsible-entry-renderer>
+          </ytd-guide-section-renderer>
+        </ytd-guide-renderer>
+        <ytd-mini-guide-renderer>
+          <ytd-mini-guide-entry-renderer><a href="/" title="Home">Home</a></ytd-mini-guide-entry-renderer>
+          <ytd-mini-guide-entry-renderer><a href="/shorts/" title="Shorts">Shorts</a></ytd-mini-guide-entry-renderer>
+          <ytd-mini-guide-entry-renderer><a href="/feed/subscriptions" title="Subscriptions">Subs</a></ytd-mini-guide-entry-renderer>
+        </ytd-mini-guide-renderer>
+      </nav>
+      <ytd-page-manager id="page-manager"></ytd-page-manager>
+    </div>
+  </ytd-app>
+  <script src="/__mock/yt.js"></script>
+</body>
+</html>

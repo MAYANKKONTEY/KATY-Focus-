@@ -9,7 +9,8 @@ before(async () => { h = await launch(); });
 after(async () => { await h?.close(); });
 beforeEach(async () => {
   await h.settings({});
-  await h.setUsage(0, 0);
+  await h.clearUsage();
+  await h.ext.evaluate(() => localStorage.removeItem('kf-popup-site'));
   await h.ext.goto(`${h.base}/popup/popup.html`);
   await h.ext.waitForTimeout(300);
 });
@@ -21,18 +22,51 @@ const pressed = (name) => p().locator('#preset-' + name).getAttribute('aria-pres
 test('popup shows mode, today, quick switches and status, and fits Chrome’s 600 px', async () => {
   assert.equal(await pressed('focused'), 'true');
   assert.equal(await pressed('gentle'), 'false');
-  assert.match(await p().locator('#preset-note').innerText(), /No feed, Reels or Explore/);
+  assert.match(await p().locator('#preset-note').innerText(), /No feeds, Reels, Shorts/);
+  assert.equal(await p().locator('#tab-instagram').getAttribute('aria-selected'), 'true');
+  assert.equal(await p().locator('#panel-youtube').isVisible(), false);
+  assert.equal(await p().locator('#site-instagram').isChecked(), true);
   assert.equal(await p().locator('#opt-homeFeed-hide').isChecked(), true);
   assert.equal(await p().locator('#opt-blockReelsFeed').isChecked(), true);
   assert.equal(await p().locator('#opt-grayscale').isChecked(), false);
   assert.equal(await p().locator('#opt-dailyLimitMinutes').inputValue(), '0');
   assert.match(await p().locator('#status').innerText(), /On\./);
-  assert.match(await p().locator('#today-time').innerText(), /0 s on Instagram today/);
+  assert.match(await p().locator('#today-time-instagram').innerText(), /0 s on Instagram today/);
 
-  await h.settings({ dailyLimitMinutes: 120 }); // tallest state: limit meter shown
+  // Tallest states: limit meter shown, on either site's panel.
+  await h.settings({ dailyLimitMinutes: 120, ytDailyLimitMinutes: 120 });
   await p().waitForTimeout(300);
-  const height = await p().evaluate(() => Math.ceil(document.body.getBoundingClientRect().height));
-  assert.ok(height <= 600, 'popup is ' + height + ' px tall');
+  for (const site of ['instagram', 'youtube']) {
+    await p().locator('#tab-' + site).click();
+    await p().waitForTimeout(100);
+    const height = await p().evaluate(() => Math.ceil(document.body.getBoundingClientRect().height));
+    assert.ok(height <= 600, site + ': popup is ' + height + ' px tall');
+  }
+});
+
+test('YouTube panel: its own switches, today and on/off', async () => {
+  await p().locator('#tab-youtube').click();
+  assert.equal(await p().locator('#panel-youtube').isVisible(), true);
+  assert.equal(await p().locator('#panel-instagram').isVisible(), false);
+  assert.equal(await p().locator('#opt-ytHomeFeed-hide').isChecked(), true);
+  assert.equal(await p().locator('#opt-ytShorts-watch').isChecked(), true);
+  assert.equal(await p().locator('#opt-ytHideRelated').isChecked(), true);
+  assert.equal(await p().locator('#opt-ytNoAutoplay').isChecked(), true);
+  assert.match(await p().locator('#today-time-youtube').innerText(), /0 s on YouTube today/);
+
+  await p().locator('label:has(#opt-ytShorts-block)').click();
+  await p().waitForTimeout(250);
+  assert.equal((await stored()).ytShorts, 'block');
+
+  await p().locator('label:has(#site-youtube)').click();
+  await p().waitForTimeout(250);
+  assert.equal((await stored()).youtubeOn, false);
+  assert.equal(await p().locator('#panel-youtube .site-name').innerText(), 'Off');
+
+  // The popup reopens on the site chosen last.
+  await h.ext.goto(`${h.base}/popup/popup.html`);
+  await h.ext.waitForTimeout(300);
+  assert.equal(await p().locator('#tab-youtube').getAttribute('aria-selected'), 'true');
 });
 
 test('modes apply in one click, and editing an option shows Custom', async () => {
@@ -73,11 +107,11 @@ test('daily limit is set from the popup and today’s meter follows', async () =
   await p().locator('#opt-dailyLimitMinutes').selectOption('30');
   await p().waitForTimeout(300);
   assert.equal((await stored()).dailyLimitMinutes, 30);
-  assert.match(await p().locator('#today-time').innerText(), /15 min of 30 min on Instagram today/);
-  assert.equal(await p().locator('#today-meter').isVisible(), true);
-  const width = await p().locator('#today-meter > div').evaluate((el) => el.style.width);
+  assert.match(await p().locator('#today-time-instagram').innerText(), /15 min of 30 min on Instagram today/);
+  assert.equal(await p().locator('#today-meter-instagram').isVisible(), true);
+  const width = await p().locator('#today-meter-instagram > div').evaluate((el) => el.style.width);
   assert.equal(width, '50%');
-  assert.match(await p().locator('#today-blocks').innerText(), /3 times/);
+  assert.match(await p().locator('#today-blocks-instagram').innerText(), /3 times/);
 });
 
 test('master switch, and "All settings" opens the settings page', async () => {
@@ -86,12 +120,13 @@ test('master switch, and "All settings" opens the settings page', async () => {
   assert.equal((await stored()).enabled, false);
   assert.match(await p().locator('#status').innerText(), /Off\./);
 
-  const [settingsPage] = await Promise.all([
-    h.context.waitForEvent('page'),
-    p().locator('#all-settings').click(),
-  ]);
-  await settingsPage.waitForLoadState();
-  assert.match(settingsPage.url(), /options\/options\.html$/);
+  await p().locator('#all-settings').click();
+  let settingsPage = null;
+  for (const deadline = Date.now() + 10_000; !settingsPage && Date.now() < deadline;) {
+    settingsPage = h.context.pages().find((pg) => /options\/options\.html$/.test(pg.url()));
+    if (!settingsPage) await new Promise((r) => setTimeout(r, 200));
+  }
+  assert.ok(settingsPage, 'settings page opened');
   await settingsPage.close();
 });
 

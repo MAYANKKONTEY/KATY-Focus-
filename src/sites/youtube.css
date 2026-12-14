@@ -1,0 +1,56 @@
+/*
+ * YouTube. Injected by Chrome before the page draws anything (run_at:
+ * document_start), so hidden parts never flash on screen. Every rule is scoped
+ * to an attribute that core.js puts on <html> only while KATY is active here.
+ * Names were checked against YouTube's page and scripts; see sites/youtube.js.
+ */
+
+/* ---------- Home page: the recommended videos (and the topic chips above them) ---------- */
+html[data-kf-yt-home-feed="hide"] ytd-browse[page-subtype="home"] ytd-rich-grid-renderer {
+  display: none !important;
+}
+
+/* ---------- "Explore" section of the side menu (it holds the /gaming link) ---------- */
+html[data-kf-yt-hide-explore-section] ytd-guide-section-renderer:has(a[href="/gaming"], a[href^="/feed/trending"], a[href^="/feed/explore"]) {
+  display: none !important;
+}
+
+/* ---------- Shorts everywhere (matched by link address) ---------- */
+html[data-kf-yt-hide-shorts] :is(ytd-rich-section-renderer, ytd-rich-shelf-renderer, ytd-reel-shelf-renderer, grid-shelf-view-model):has(a[href^="/shorts/"], ytm-shorts-lockup-view-model),
+html[data-kf-yt-hide-shorts] :is(ytd-rich-item-renderer, ytd-video-renderer, ytd-grid-video-renderer, ytd-compact-video-renderer, yt-lockup-view-model):has(a[href^="/shorts/"]),
+html[data-kf-yt-hide-shorts] :is(ytm-shorts-lockup-view-model, ytm-shorts-lockup-view-model-v2, ytd-reel-shelf-renderer),
+html[data-kf-yt-hide-shorts] :is(ytd-guide-entry-renderer, ytd-mini-guide-entry-renderer):has(a[href^="/shorts"]),
+html[data-kf-yt-hide-shorts] ytd-guide-entry-renderer:has(> a[title="Shorts"]),
+html[data-kf-yt-hide-shorts] ytd-guide-entry-renderer[data-kf-tag~="shorts"],
+html[data-kf-yt-hide-shorts] yt-tab-shape[tab-title="Shorts"] {
+  display: none !important;
+}
+
+/* ---------- Watching ---------- */
+html[data-kf-yt-hide-related] ytd-watch-flexy #related,
+html[data-kf-yt-hide-related] ytd-watch-next-secondary-results-renderer {
+  display: none !important;
+}
+
+html[data-kf-yt-hide-end-screen] :is(.ytp-ce-element, .html5-endscreen, .videowall-endscreen, .ytp-endscreen-content, .ytp-autonav-endscreen-countdown-overlay, .ytp-fullscreen-grid) {
+  display: none !important;
+}
+
+html[data-kf-yt-hide-comments] ytd-watch-flexy :is(ytd-comments#comments, #comment-teaser) {
+  display: none !important;
+}
+
+html[data-kf-yt-hide-live-chat] ytd-watch-flexy #chat-container,
+html[data-kf-yt-hide-live-chat] ytd-live-chat-frame {
+  display: none !important;
+}
+
+/* ---------- More ---------- */
+html[data-kf-yt-hide-notifications] ytd-notification-topbar-button-renderer {
+  display: none !important;
+}
+
+/* ---------- Grey thumbnails (the video being watched keeps its colours) ---------- */
+html[data-kf-yt-grayscale] :is(ytd-thumbnail, yt-thumbnail-view-model, yt-collection-thumbnail-view-model, ytm-shorts-lockup-view-model, ytd-video-preview) {
+  filter: grayscale(1) !important;
+}

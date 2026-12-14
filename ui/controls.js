@@ -5,7 +5,6 @@
 (function (root) {
   'use strict';
   const KF = root.KF;
-  const MODE_NAMES = { hide: 'Hide', following: 'Following', show: 'Show' };
 
   function save(patch) {
     return chrome.storage.sync.set(patch);
@@ -35,71 +34,96 @@
     return m < 60 ? m + ' min a day' : (m / 60) + (m === 60 ? ' hour' : ' hours') + ' a day';
   }
 
-  function textBlock(f) {
-    const label = node('div', { className: 'label', id: 'lbl-' + f.key, textContent: f.label + ' ' });
+  function labelOf(f, withSite) {
+    return withSite && KF.SITES[f.site] ? KF.SITES[f.site].name + ': ' + f.label.toLowerCase() : f.label;
+  }
+
+  function textBlock(f, withSite) {
+    const label = node('div', { className: 'label', id: 'lbl-' + f.key, textContent: labelOf(f, withSite) + ' ' });
     if (f.reliability === 'best-effort') label.append(node('span', { className: 'tag', textContent: 'best-effort' }));
     return node('div', { className: 'text' }, [label, node('div', { className: 'help', textContent: f.help })]);
   }
 
-  function switchRow(f) {
-    const input = node('input', { type: 'checkbox', id: 'opt-' + f.key });
+  /** An on/off switch saved under `key`. */
+  function switchInput(key, id, labelledBy) {
+    const input = node('input', { type: 'checkbox', id });
     input.setAttribute('role', 'switch');
-    input.setAttribute('aria-labelledby', 'lbl-' + f.key);
-    input.dataset.key = f.key;
-    input.addEventListener('change', () => save({ [f.key]: input.checked }));
-    const sw = node('label', { className: 'switch' }, [input, node('span')]);
-    return node('div', { className: 'row' }, [textBlock(f), sw]);
+    if (labelledBy) input.setAttribute('aria-labelledby', labelledBy);
+    input.dataset.key = key;
+    input.addEventListener('change', () => save({ [key]: input.checked }));
+    return node('label', { className: 'switch' }, [input, node('span', { ariaHidden: 'true' })]);
   }
 
-  function modeRow(f) {
+  function switchRow(f, withSite) {
+    return node('div', { className: 'row' }, [textBlock(f, withSite), switchInput(f.key, 'opt-' + f.key, 'lbl-' + f.key)]);
+  }
+
+  function modeRow(f, withSite) {
     const seg = node('div', { className: 'seg' });
     seg.setAttribute('role', 'radiogroup');
     seg.setAttribute('aria-labelledby', 'lbl-' + f.key);
-    for (const mode of ['hide', 'following', 'show']) {
+    for (const [mode, name] of f.modes) {
       const input = node('input', { type: 'radio', name: f.key, value: mode, id: 'opt-' + f.key + '-' + mode });
+      input.dataset.key = f.key;
       input.addEventListener('change', () => { if (input.checked) save({ [f.key]: mode }); });
-      seg.append(node('label', {}, [input, node('span', { textContent: MODE_NAMES[mode] })]));
+      seg.append(node('label', {}, [input, node('span', { textContent: name })]));
     }
-    const text = textBlock(f);
+    const text = textBlock(f, withSite);
     text.append(seg);
     return node('div', { className: 'row' }, [text]);
   }
 
-  function limitRow(f) {
+  function limitRow(f, withSite) {
     const select = node('select', { id: 'opt-' + f.key });
     select.setAttribute('aria-labelledby', 'lbl-' + f.key);
     select.dataset.key = f.key;
     for (const m of KF.LIMIT_CHOICES) select.append(node('option', { value: String(m), textContent: limitLabel(m) }));
     select.addEventListener('change', () => save({ [f.key]: Number(select.value) }));
-    return node('div', { className: 'row' }, [textBlock(f), select]);
+    return node('div', { className: 'row' }, [textBlock(f, withSite), select]);
   }
 
-  function featureRow(f) {
-    if (f.type === 'mode') return modeRow(f);
-    if (f.type === 'limit') return limitRow(f);
-    return switchRow(f);
+  function featureRow(f, withSite) {
+    if (f.type === 'mode') return modeRow(f, withSite);
+    if (f.type === 'limit') return limitRow(f, withSite);
+    return switchRow(f, withSite);
   }
 
-  /** Option cards. keys: only these options (in this order), as one card titled `title`. */
-  function buildOptions(container, { keys, title } = {}) {
+  /**
+   * Option cards.
+   *   keys:     only these options (in this order), as one card titled `title`
+   *   site:     every option of one site ('instagram' | 'youtube' | 'all'), one card per group
+   *   withSite: put the site's name in each label (for lists that mix sites)
+   */
+  function buildOptions(container, { keys, title, site, withSite = false } = {}) {
     if (keys) {
       const card = node('section', { className: 'card' });
       if (title) card.append(node('h2', { textContent: title }));
-      for (const k of keys) card.append(featureRow(KF.FEATURES.find((f) => f.key === k)));
+      for (const k of keys) card.append(featureRow(KF.FEATURE[k], withSite));
       container.append(card);
       return;
     }
     const groups = new Map();
     for (const f of KF.FEATURES) {
+      if (site && f.site !== site) continue;
       if (!groups.has(f.group)) groups.set(f.group, []);
       groups.get(f.group).push(f);
     }
     for (const [name, features] of groups) {
-      const card = node('section', { className: 'card', id: 'group-' + name.toLowerCase() });
+      const id = 'group-' + (site ? site + '-' : '') + name.toLowerCase().replace(/\s+/g, '-');
+      const card = node('section', { className: 'card', id });
       card.append(node('h2', { textContent: name }));
-      for (const f of features) card.append(featureRow(f));
+      for (const f of features) card.append(featureRow(f, withSite));
       container.append(card);
     }
+  }
+
+  /** The on/off switch for one site (id site-<site>). */
+  function siteSwitch(site) {
+    const s = KF.SITES[site];
+    const sw = switchInput(s.onKey, 'site-' + site);
+    sw.querySelector('input').setAttribute('aria-label', 'KATY Focus on ' + s.name);
+    sw.title = 'Turn KATY Focus on or off for ' + s.name;
+    return sw;
   }
 
   /** Puts the current settings into every control on the page. */
@@ -107,8 +131,8 @@
     for (const input of document.querySelectorAll('input[type="checkbox"][data-key]')) {
       input.checked = !!settings[input.dataset.key];
     }
-    for (const input of document.querySelectorAll('input[name="homeFeed"]')) {
-      input.checked = input.value === settings.homeFeed;
+    for (const input of document.querySelectorAll('input[type="radio"][data-key]')) {
+      input.checked = input.value === settings[input.dataset.key];
     }
     for (const select of document.querySelectorAll('select[data-key]')) {
       select.value = String(settings[select.dataset.key]);
@@ -142,27 +166,36 @@
     };
   }
 
-  /** Today's time (and limit meter) and blocks. Returns a render(settings, usage) function. */
-  function buildToday(container) {
-    const time = node('div', { className: 'stat', id: 'today-time' });
-    const meter = node('div', { className: 'meter', id: 'today-meter', hidden: true }, [node('div')]);
-    const blocks = node('div', { className: 'muted', id: 'today-blocks' });
+  /**
+   * One site's time today (and limit meter) and blocks. Returns a render(settings, usage) function.
+   * compact: leave out the explanation line while nothing was blocked (the popup is short on room).
+   */
+  function buildToday(container, site, { compact = false } = {}) {
+    const s = KF.SITES[site];
+    const time = node('div', { className: 'stat', id: 'today-time-' + site });
+    const meter = node('div', { className: 'meter', id: 'today-meter-' + site, hidden: true }, [node('div')]);
+    const blocks = node('div', { className: 'muted', id: 'today-blocks-' + site });
     container.append(time, meter, blocks);
     return (settings, usage) => {
-      const used = usage.seconds;
-      const limit = settings.dailyLimitMinutes * 60;
+      const used = usage[site].seconds;
+      const count = usage[site].blocks;
+      const limit = settings[s.limitKey] * 60;
       time.replaceChildren(node('strong', { textContent: KF.formatDuration(used) }),
-        (limit ? ' of ' + KF.formatDuration(limit) : '') + ' on Instagram today');
+        (limit ? ' of ' + KF.formatDuration(limit) : '') + ' on ' + s.name + ' today');
       meter.hidden = !limit;
       if (limit) {
         meter.firstChild.style.width = Math.min(100, (used / limit) * 100) + '%';
         meter.classList.toggle('over', used >= limit);
       }
-      blocks.textContent = usage.blocks
-        ? 'KATY stepped in ' + usage.blocks + (usage.blocks === 1 ? ' time' : ' times') + ' today.'
-        : 'Counted only in this browser, while Instagram is in front.';
+      blocks.textContent = count
+        ? 'KATY stepped in ' + count + (count === 1 ? ' time' : ' times') + ' today.'
+        : 'Counted only in this browser, while ' + s.name + ' is in front.';
+      blocks.hidden = compact && !count;
     };
   }
 
-  root.KFUI = { save, loadState, onStateChange, node, buildOptions, renderValues, buildPresets, buildToday, limitLabel, MODE_NAMES };
+  root.KFUI = {
+    save, loadState, onStateChange, node, buildOptions, renderValues, buildPresets, buildToday,
+    siteSwitch, limitLabel,
+  };
 })(globalThis);

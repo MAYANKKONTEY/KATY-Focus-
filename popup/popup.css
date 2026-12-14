@@ -1,7 +1,7 @@
 body { width: 360px; padding: 8px 12px; }
 .card { padding: 7px 12px; margin-bottom: 6px; }
 /* Headings in the popup only where the content needs one. */
-#mode h2, #today h2, #quick h2 { display: none; }
+#mode h2 { display: none; }
 .stat strong { font-size: 16px; }
 .preset { padding: 5px 4px; }
 
@@ -18,12 +18,30 @@ body { width: 360px; padding: 8px 12px; }
 }
 .status .pauses { display: flex; gap: 4px; align-items: center; }
 
-body.inactive #quick, body.inactive #mode { opacity: .55; }
+/* Site tabs, joined to the panel below them */
+.site-tabs { display: flex; gap: 4px; margin-top: 2px; }
+.site-tabs button {
+  flex: 1; border: 1px solid var(--line); border-bottom: 0; border-radius: 12px 12px 0 0; padding: 5px 8px;
+  background: transparent; color: var(--soft); font-weight: 700; font-size: 13px;
+}
+.site-tabs button[aria-selected="true"] { background: var(--card); color: var(--ink); }
+.site-tabs button:focus-visible { outline: 3px solid var(--accent-2); outline-offset: -3px; }
+.site-panel { position: relative; border-top-left-radius: 0; border-top-right-radius: 0; border-top: 0; }
+
+.site-head { position: absolute; top: 7px; right: 12px; display: flex; align-items: center; gap: 6px; }
+.site-name { font-weight: 700; font-size: 12px; color: var(--soft); }
+.site-today { padding: 1px 92px 4px 0; min-height: 26px; }
+.site-today .meter { margin-right: -92px; }
+.site-off .site-today, .site-off .quick { opacity: .5; }
+
+body.inactive .quick, body.inactive #mode { opacity: .55; }
 
 /* The popup keeps option rows short; the settings page has the explanations. */
-#quick .help { display: none; }
-#quick .row { padding: 3px 0; }
-#quick .seg { margin-top: 3px; }
+.quick .card { border: 0; padding: 0; margin: 0; background: none; }
+.quick .help { display: none; }
+.quick .row { padding: 3px 0; }
+.quick .row:first-child { border-top: 1px solid var(--line); }
+.quick .seg { margin-top: 3px; }
 .preset-note { min-height: 0; margin-top: 4px; font-size: 11.5px; }
 
 .tab-summary { font-size: 12px; }

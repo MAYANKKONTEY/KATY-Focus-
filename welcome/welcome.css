@@ -13,7 +13,8 @@
 #mode .preset { padding: 12px 6px; font-size: 15px; }
 #mode .preset-note { font-size: 14px; color: var(--ink); min-height: 2.8em; margin: 10px 0 4px; }
 #limit .card { border: 0; padding: 0; margin: 0; background: none; }
-#limit .row { padding: 0; }
+#limit .row { padding: 6px 0; }
+#limit .row:first-of-type { padding-top: 0; }
 
 .line { margin-bottom: 10px; }
 .buttons { display: flex; gap: 10px; flex-wrap: wrap; }

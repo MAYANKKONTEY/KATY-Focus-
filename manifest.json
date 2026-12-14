@@ -1,10 +1,10 @@
 {
   "manifest_version": 3,
-  "name": "KATY Focus – Instagram without the hooks",
+  "name": "KATY Focus – Instagram and YouTube without the hooks",
   "short_name": "KATY Focus",
-  "version": "0.2.0",
-  "description": "Hide Instagram's feed, Reels, Explore and ads. Presets, a daily limit and grey mode. Messages and search keep working.",
-  "minimum_chrome_version": "102",
+  "version": "0.3.0",
+  "description": "Hide the feeds, Reels, Shorts, Explore and autoplay on Instagram and YouTube. Presets, daily limits and grey mode.",
+  "minimum_chrome_version": "105",
   "icons": {
     "16": "icons/icon-16.png",
     "32": "icons/icon-32.png",
@@ -34,7 +34,8 @@
   ],
   "host_permissions": [
     "https://www.instagram.com/*",
-    "https://instagram.com/*"
+    "https://instagram.com/*",
+    "https://www.youtube.com/*"
   ],
   "commands": {
     "toggle-pause": {
@@ -51,13 +52,28 @@
         "https://instagram.com/*"
       ],
       "css": [
-        "src/content.css"
+        "src/sites/instagram.css"
       ],
       "js": [
         "src/settings.js",
-        "src/routes.js",
-        "src/detect.js",
-        "src/content.js"
+        "src/sites/instagram.js",
+        "src/sites/instagram-detect.js",
+        "src/core.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": false
+    },
+    {
+      "matches": [
+        "https://www.youtube.com/*"
+      ],
+      "css": [
+        "src/sites/youtube.css"
+      ],
+      "js": [
+        "src/settings.js",
+        "src/sites/youtube.js",
+        "src/core.js"
       ],
       "run_at": "document_start",
       "all_frames": false

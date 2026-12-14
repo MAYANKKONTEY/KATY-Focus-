@@ -11,7 +11,7 @@ beforeEach(async () => {
   await h.page.goto('about:blank'); // the last page saves its count as it closes
   await h.page.waitForTimeout(200);
   await h.settings({});
-  await h.setUsage(0, 0);
+  await h.clearUsage();
 });
 
 const cover = (text) => h.page.getByText(text);
@@ -98,4 +98,12 @@ test('time on a block screen is not counted; each block is counted once', async 
   await h.nav('/explore/');
   await h.page.waitForTimeout(300);
   assert.equal((await h.usage()).blocks, 2);
+});
+
+test('a page that is open in your settings never counts as a block, even before they load', async () => {
+  await h.settings({ blockReelsFeed: false });
+  await h.open('/reels/');
+  await h.page.waitForTimeout(600);
+  assert.equal(await cover('Reels are switched off').count(), 0);
+  assert.equal((await h.usage()).blocks, 0);
 });

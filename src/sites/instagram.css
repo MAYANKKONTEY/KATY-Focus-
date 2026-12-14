@@ -1,7 +1,7 @@
 /*
- * Injected by Chrome before Instagram draws anything (run_at: document_start),
- * so hidden parts never flash on screen. Every rule is scoped to an attribute
- * that content.js puts on <html> only while the extension is active.
+ * Instagram. Injected by Chrome before the page draws anything (run_at:
+ * document_start), so hidden parts never flash on screen. Every rule is scoped
+ * to an attribute that core.js puts on <html> only while KATY is active here.
  */
 
 /* ---------- Menu buttons (matched by link address: solid) ---------- */

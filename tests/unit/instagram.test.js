@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { classifyPath, blockReason, redirectFor, openAfterLimit, BLOCK_COPY } = require('../../src/routes.js');
+const { classifyPath, blockReason, redirectFor, openAfterLimit, BLOCK_COPY } = require('../../src/sites/instagram.js');
 const { DEFAULTS, normalize } = require('../../src/settings.js');
 
 test('classifyPath: Instagram sections', () => {
@@ -72,12 +72,13 @@ test('every block reason has page copy', () => {
 
 test('redirectFor: only "Following" mode, only home, never loops', () => {
   const following = normalize({ homeFeed: 'following' });
-  assert.equal(redirectFor('home', '', following), '/?variant=following');
-  assert.equal(redirectFor('home', '?variant=following', following), null);
-  assert.equal(redirectFor('home', '?variant=favorites', following), null, 'respects a feed the user picked');
-  assert.equal(redirectFor('explore', '', following), null);
-  assert.equal(redirectFor('home', '', normalize({ homeFeed: 'hide' })), null);
-  assert.equal(redirectFor('home', '', normalize({ homeFeed: 'show' })), null);
+  const at = (search) => ({ pathname: '/', search });
+  assert.equal(redirectFor('home', at(''), following), '/?variant=following');
+  assert.equal(redirectFor('home', at('?variant=following'), following), null);
+  assert.equal(redirectFor('home', at('?variant=favorites'), following), null, 'respects a feed the user picked');
+  assert.equal(redirectFor('explore', at(''), following), null);
+  assert.equal(redirectFor('home', at(''), normalize({ homeFeed: 'hide' })), null);
+  assert.equal(redirectFor('home', at(''), normalize({ homeFeed: 'show' })), null);
 });
 
 test('after the daily limit only Messages and account pages stay open', () => {

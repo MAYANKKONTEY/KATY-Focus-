@@ -1,9 +1,9 @@
 /*
- * Best-effort detection of feed elements. Instagram's class names are
+ * Instagram: best-effort detection of feed elements. Instagram's class names are
  * machine-generated and change often, so nothing here uses them. Detection
  * relies on semantic tags (<article>, <main>), link addresses and visible
  * English wording. Each match is marked with data-kf-tag="<reason>"; the
- * CSS in content.css decides whether a marked element is hidden.
+ * CSS in instagram.css decides whether a marked element is hidden.
  */
 (function (root) {
   'use strict';
@@ -186,6 +186,6 @@
   }
 
   const api = { scan, counts, TAG_ATTR, SPONSORED };
-  root.KF = Object.assign(root.KF || {}, { detect: api });
+  root.KF = Object.assign(root.KF || {}, { instagramDetect: api });
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -1,0 +1,29 @@
+body { margin: 0; font: 14px system-ui, sans-serif; }
+ytd-app, ytd-masthead, ytd-page-manager, ytd-guide-renderer, ytd-guide-section-renderer, ytd-guide-entry-renderer,
+ytd-mini-guide-renderer, ytd-mini-guide-entry-renderer, ytd-guide-collapsible-entry-renderer, ytd-browse,
+ytd-two-column-browse-results-renderer, ytd-rich-grid-renderer, ytd-rich-item-renderer, ytd-rich-section-renderer,
+ytd-rich-shelf-renderer, ytd-search, ytd-item-section-renderer, ytd-video-renderer, grid-shelf-view-model,
+ytm-shorts-lockup-view-model-v2, ytm-shorts-lockup-view-model, yt-lockup-view-model, ytd-thumbnail,
+yt-thumbnail-view-model, ytd-watch-flexy, ytd-watch-metadata, ytd-comments, ytd-live-chat-frame,
+ytd-watch-next-secondary-results-renderer, ytd-reel-shelf-renderer, ytd-shorts, yt-tab-shape,
+ytd-notification-topbar-button-renderer, ytd-feed-filter-chip-bar-renderer { display: block; }
+ytd-masthead { display: flex; gap: 12px; align-items: center; padding: 8px 16px; border-bottom: 1px solid #ddd; }
+.frame { display: flex; }
+.side { width: 220px; padding: 8px; }
+ytd-guide-section-renderer { border-bottom: 1px solid #eee; padding: 6px 0; }
+ytd-guide-entry-renderer a, ytd-mini-guide-entry-renderer a { display: block; padding: 4px 8px; cursor: pointer; }
+ytd-page-manager { flex: 1; padding: 12px; }
+#contents { display: flex; flex-wrap: wrap; gap: 10px; }
+ytd-rich-item-renderer, ytd-video-renderer, yt-lockup-view-model { width: 220px; }
+ytd-thumbnail, yt-thumbnail-view-model { height: 100px; background: hsl(200 80% 50%); }
+ytd-rich-section-renderer, grid-shelf-view-model, ytd-reel-shelf-renderer { width: 100%; }
+ytm-shorts-lockup-view-model { display: inline-block; width: 90px; height: 150px; background: hsl(10 80% 55%); margin: 4px; }
+#columns { display: flex; gap: 16px; }
+#primary { flex: 1; }
+#secondary { width: 360px; }
+#movie_player { position: relative; width: 640px; height: 360px; background: #000; }
+#movie_player video { width: 100%; height: 100%; }
+.ytp-ce-element { position: absolute; right: 10px; top: 10px; width: 120px; height: 60px; background: #fff; }
+.html5-endscreen { position: absolute; left: 10px; bottom: 50px; width: 300px; height: 80px; background: #eee; }
+.ytp-autonav-toggle-button { position: absolute; right: 10px; bottom: 10px; }
+.tabs { display: flex; gap: 12px; margin: 8px 0; }

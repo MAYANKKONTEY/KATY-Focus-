@@ -13,24 +13,40 @@
       <img src="../icons/icon-128.png" alt="" width="56" height="56">
       <div class="brand">
         <h1>KATY Focus settings</h1>
-        <p>Instagram without the hooks. Changes save straight away.</p>
+        <p>Instagram and YouTube without the hooks. Changes save straight away.</p>
       </div>
-      <label class="switch big" title="Turn KATY Focus on or off">
+      <label class="switch big" title="Turn KATY Focus on or off everywhere">
         <input type="checkbox" role="switch" id="enabled" aria-label="KATY Focus on">
         <span aria-hidden="true"></span>
       </label>
     </header>
 
-    <div class="intro">
-      <section class="card" id="mode" aria-labelledby="mode-h"><h2 id="mode-h">Mode</h2></section>
-      <section class="card" id="today" aria-labelledby="today-h"><h2 id="today-h">Today</h2></section>
-    </div>
+    <section class="card" id="mode" aria-labelledby="mode-h"><h2 id="mode-h">Mode (both sites)</h2></section>
 
-    <div class="grid" id="options"></div>
+    <section class="site" id="site-instagram" aria-labelledby="site-h-instagram">
+      <div class="site-bar">
+        <h2 id="site-h-instagram">Instagram</h2>
+        <span class="muted" id="site-state-instagram"></span>
+      </div>
+      <div class="grid">
+        <section class="card today" id="today-instagram" aria-label="Instagram today"><h2>Today</h2></section>
+      </div>
+    </section>
 
-    <p class="legend"><span class="tag">best-effort</span> reads Instagram’s page layout and English labels, so it can stop working when Instagram changes its site. Everything else goes by page address.</p>
+    <section class="site" id="site-youtube" aria-labelledby="site-h-youtube">
+      <div class="site-bar">
+        <h2 id="site-h-youtube">YouTube</h2>
+        <span class="muted" id="site-state-youtube"></span>
+      </div>
+      <div class="grid">
+        <section class="card today" id="today-youtube" aria-label="YouTube today"><h2>Today</h2></section>
+      </div>
+    </section>
 
-    <div class="grid">
+    <p class="legend"><span class="tag">best-effort</span> reads the site’s page layout or English labels, so it can stop working when the site changes. Everything else goes by page address, link address or a named part of the page.</p>
+
+    <h2 class="both-h">Both sites</h2>
+    <div class="grid" id="options-all">
       <section class="card" aria-labelledby="keys-h">
         <h2 id="keys-h">Keyboard</h2>
         <p class="line">Pause for 15 minutes, or resume: <span id="shortcut"><kbd>not set</kbd></span></p>

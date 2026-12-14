@@ -12,9 +12,9 @@
     <img src="../icons/icon-48.png" alt="" width="34" height="34">
     <div class="brand">
       <h1>KATY Focus</h1>
-      <p>Instagram without the hooks</p>
+      <p>Instagram &amp; YouTube, no hooks</p>
     </div>
-    <label class="switch big" title="Turn KATY Focus on or off">
+    <label class="switch big" title="Turn KATY Focus on or off everywhere">
       <input type="checkbox" role="switch" id="enabled" aria-label="KATY Focus on">
       <span aria-hidden="true"></span>
     </label>
@@ -24,15 +24,20 @@
 
   <main>
     <section class="card" id="mode" aria-labelledby="mode-h"><h2 id="mode-h">Mode</h2></section>
-    <section class="card" id="today" aria-labelledby="today-h"><h2 id="today-h">Today</h2></section>
-    <div id="quick"></div>
+
+    <div class="site-tabs" role="tablist" aria-label="Site">
+      <button type="button" role="tab" id="tab-instagram" aria-controls="panel-instagram" aria-selected="true">Instagram</button>
+      <button type="button" role="tab" id="tab-youtube" aria-controls="panel-youtube" aria-selected="false">YouTube</button>
+    </div>
+    <section class="card site-panel" id="panel-instagram" role="tabpanel" aria-labelledby="tab-instagram"></section>
+    <section class="card site-panel" id="panel-youtube" role="tabpanel" aria-labelledby="tab-youtube" hidden></section>
 
     <section class="card" id="tab" aria-labelledby="tab-h">
       <div class="card-head">
         <h2 id="tab-h">This tab</h2>
         <button type="button" class="link" id="check">Check again</button>
       </div>
-      <div id="tab-summary" class="tab-summary">Open Instagram to see what is hidden there.</div>
+      <div id="tab-summary" class="tab-summary">Open Instagram or YouTube to check a tab.</div>
       <details id="tab-details" hidden>
         <summary>Details</summary>
         <div id="tab-body" class="tab-body"></div>
